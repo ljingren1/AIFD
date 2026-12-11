@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Whisk a matcha, choose your milk and syrup, and decorate your cup.">
+<title>Matcha Club — Make your own matcha</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#252d19;--muted:#505a42;--leaf:#344a2b;--line:#dce0c9;--paper:#f8f7eb;--white:#fffcf2;--green:#e2e7c9;font:16px/1.4 system-ui,sans-serif}
+body{margin:0;color:var(--ink);background:var(--paper)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #856b38;outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+header{border-bottom:1px solid var(--line);background:var(--white)}
+.bar,main{width:min(1160px,calc(100% - 48px));margin:auto}
+.bar{min-height:69px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px Georgia,serif;letter-spacing:-.05em}
+.brand i{display:grid;place-items:center;background:#dce8b2;border-radius:50%;width:33px;height:33px;font:normal 22px Georgia,serif}
+.quiet{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:8px 12px;font-size:.875rem;font-weight:650}
+.intro{padding:29px 0 23px}
+h1,h2,p{margin:0} h1{font:400 clamp(2.65rem,6.1vw,5rem)/.96 Georgia,serif;letter-spacing:-.068em}
+.intro p{color:var(--muted);margin-top:12px}
+.studio{display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);gap:19px;align-items:start;padding-bottom:32px}
+.board,.controls{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.board{background:#e7ebd3;position:sticky;top:14px}
+.board-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 19px;border-bottom:1px solid #d8ddc0}
+.board-top b{font-size:.94rem}.board-top span{color:var(--muted);font-size:.83rem}
+.scene{display:grid;place-items:center;position:relative;min-height:440px;overflow:hidden;background:radial-gradient(ellipse at 52% 43%,#f7f5db 0,#e2e8c6 68%);isolation:isolate}
+.scene:before{position:absolute;content:"";inset:0;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 41px,#52623d08 41px 42px),repeating-linear-gradient(0deg,transparent 0 41px,#52623d08 41px 42px)}
+.scene:after{position:absolute;content:"";width:290px;height:46px;border-radius:50%;background:#2b421a39;filter:blur(15px);bottom:44px;left:50%;transform:translateX(-50%);z-index:-1}
+.cup{--milk:#f8eac5;--syrup:#d4b378;width:230px;height:312px;position:relative;margin-top:-9px}
+.straw{position:absolute;width:15px;height:102px;left:147px;top:0;transform:rotate(11deg);border-radius:4px;background:linear-gradient(90deg,#678545,#adc878 56%,#637e45);box-shadow:3px 2px 5px #37432538}
+.glass{position:absolute;top:91px;left:11px;width:208px;height:218px;clip-path:polygon(0 0,100% 0,89% 100%,11% 100%);border-radius:11px 11px 31px 31px;background:linear-gradient(106deg,#fff9 0%,#fff2 11%,transparent 23%,#fff4 81%,#465c2b42),linear-gradient(180deg,#7e9949 0%,#9eb367 29%,#c4cc8b 48%,var(--milk) 76%,var(--syrup) 100%);transition:filter .2s;box-shadow:inset 0 -9px 13px #65763b38}
+.glass:before{content:"";position:absolute;inset:7px 15px auto;height:69px;background:radial-gradient(ellipse at 25% 28%,#edf1c9a8 0 13%,transparent 15%),radial-gradient(ellipse at 66% 24%,#eff3d398 0 14%,transparent 16%),radial-gradient(ellipse at 47% 62%,#e5edba8c 0 18%,transparent 20%),radial-gradient(ellipse at 83% 63%,#eff3d376 0 13%,transparent 15%);pointer-events:none}
+.lid{position:absolute;width:230px;height:27px;left:0;top:76px;border-radius:50% 50% 23% 23% / 58% 58% 24% 24%;background:linear-gradient(180deg,#dfe8bd,#f1f4d8 53%,#a5b184);border:1px solid #8e9c77;box-shadow:0 5px 7px #46523628;pointer-events:none}
+#art{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:1}
+.cup-label{pointer-events:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-7deg);color:#273c20;font:italic 25px/.89 Georgia,serif;text-align:center;border:1px solid #354b2990;border-radius:50%;padding:15px 14px;background:#f8f8d83d}
+.board-bottom{padding:13px 19px;border-top:1px solid #d8ddc0;color:var(--muted);font-size:.875rem;background:#eff1dc}
+.controls{background:var(--white)}
+fieldset{min-width:0;border:0;margin:0;padding:14px 17px 16px}
+fieldset+fieldset{border-top:1px solid var(--line)}
+.step{font-size:1rem;font-weight:750;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.num{font-size:.72rem;background:#e6ebcb;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;color:var(--leaf)}
+.whisk-row{display:flex;align-items:center;gap:12px}
+#whisk{border:1px solid #b8c497;border-radius:50%;background:radial-gradient(circle,#a0b15c 0 56%,#e0e7bc 58% 64%,#72864f 66%);width:66px;height:66px;flex:none;position:relative;touch-action:none;box-shadow:0 2px 2px #53683425}
+#whisk:after{content:"";position:absolute;width:9px;height:54px;background:repeating-linear-gradient(90deg,#724f2e 0 2px,#e2b876 2px 4px);bottom:29px;left:28px;border-radius:8px 8px 4px 4px;transform:rotate(var(--turn,27deg));transform-origin:50% 91%;pointer-events:none}
+.whisk-detail{display:grid;gap:4px;flex:1;min-width:0;color:var(--muted);font-size:.875rem}
+progress{width:100%;height:10px;appearance:none;border:0;border-radius:20px;overflow:hidden;background:#e9ecd9}
+progress::-webkit-progress-bar{background:#e9ecd9}progress::-webkit-progress-value{background:#5e783f}progress::-moz-progress-bar{background:#5e783f}
+.options{display:flex;gap:6px;flex-wrap:wrap}
+.options label{position:relative;cursor:pointer}
+.options input{position:absolute;opacity:0;width:1px;height:1px}
+.options span{display:block;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:.875rem}
+.options input:checked+span{background:#e4ebc9;border-color:#a2b078;color:#26391f;font-weight:700}
+.options input:focus-visible+span{outline:2px solid #856b38;outline-offset:2px}
+.draw-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#ink{width:38px;height:34px;padding:2px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer}
+.stamp{min-width:35px;min-height:34px;padding:2px 7px;font-size:1.04rem;border:1px solid var(--line);background:#fffdf4;border-radius:7px}
+.stamp[aria-pressed=true]{background:#e4ebc9;border-color:#a2b078}
+.jump{display:none;color:var(--leaf);font-size:.875rem;font-weight:700;margin-top:8px}
+.draw-help{color:var(--muted);font-size:.82rem;margin:6px 0 8px}
+.submit{padding:13px 17px 16px;border-top:1px solid var(--line)}
+.primary{width:100%;border:0;border-radius:9px;background:#354b2d;color:#fffdf2;padding:11px 14px;font-weight:700}
+.primary:hover{background:#263e20}
+#hint{font-size:.82rem;color:var(--muted);margin-top:6px;min-height:1.2em}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--white);color:var(--ink);width:min(410px,calc(100% - 30px));padding:22px;text-align:center}
+dialog::backdrop{background:#202b20ad}
+dialog h2{font:400 2.35rem/1 Georgia,serif;letter-spacing:-.055em}
+#receipt{margin:10px 0;color:var(--muted)}
+#finished-cup{height:245px;width:auto;max-width:100%;object-fit:contain;margin:0 auto 12px;display:block}
+.dialog-tools{display:grid;gap:7px}
+@media(max-width:760px){.bar,main{width:calc(100% - 26px)}.studio{grid-template-columns:1fr}.board{position:relative;top:auto}.jump{display:inline-block}.scene{min-height:365px}.scene:after{bottom:22px}.intro{padding-top:23px}.board-top,.board-bottom{padding-inline:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><i aria-hidden="true">✳</i> Matcha Club</div><button type="button" class="quiet" id="reset">Start over</button></div></header>
+<main>
+  <div class="intro"><h1>Make your matcha.</h1><p>Whisk it, flavor it, and turn your cup into a little work of art.</p></div>
+  <div class="studio">
+    <section class="board" id="cup-preview" aria-label="Your drink preview">
+      <div class="board-top"><b>Your cup</b><span id="drink-text">Oat milk · Vanilla</span></div>
+      <div class="scene"><div class="cup" id="cup"><div class="straw"></div><div class="glass" id="glass">
+        <div class="cup-label" aria-hidden="true">matcha<br>club</div>
+        <canvas id="art" width="416" height="436" tabindex="0" aria-label="Draw on your cup. Select a stamp and press Enter to place it."></canvas>
+      </div><div class="lid"></div></div></div>
+      <p class="board-bottom">Draw right on the cup with your mouse or finger.</p>
+    </section>
+    <form class="controls" id="order">
+      <fieldset aria-labelledby="whisk-heading">
+        <p class="step" id="whisk-heading"><span class="num" aria-hidden="true">1</span> Whisk the matcha</p>
+        <div class="whisk-row">
+          <button id="whisk" type="button" aria-label="Whisk the matcha" aria-describedby="whisk-tip"></button>
+          <div class="whisk-detail"><span id="whisk-tip">Drag across the bowl or tap the whisk.</span><progress id="progress" value="0" max="100" aria-label="Whisking progress"></progress><span id="progress-label">0% whisked</span><span id="whisk-result" role="status"></span></div>
+        </div>
+      </fieldset>
+      <fieldset aria-labelledby="milk-heading">
+        <p class="step" id="milk-heading"><span class="num" aria-hidden="true">2</span> Pick a milk</p>
+        <div class="options">
+          <label><input type="radio" name="milk" value="Oat milk" data-color="#f8eac5" checked><span>Oat</span></label>
+          <label><input type="radio" name="milk" value="Whole milk" data-color="#fff9e5"><span>Whole</span></label>
+          <label><input type="radio" name="milk" value="Almond milk" data-color="#e8c89d"><span>Almond</span></label>
+          <label><input type="radio" name="milk" value="Coconut milk" data-color="#fbf8ee"><span>Coconut</span></label>
+          <label><input type="radio" name="milk" value="Soy milk" data-color="#f1ddaf"><span>Soy</span></label>
+        </div>
+      </fieldset>
+      <fieldset aria-labelledby="syrup-heading">
+        <p class="step" id="syrup-heading"><span class="num" aria-hidden="true">3</span> Choose a syrup</p>
+        <div class="options">
+          <label><input type="radio" name="syrup" value="Vanilla" data-color="#d4b378" checked><span>Vanilla</span></label>
+          <label><input type="radio" name="syrup" value="Strawberry" data-color="#e68e9c"><span>Strawberry</span></label>
+          <label><input type="radio" name="syrup" value="Lavender" data-color="#bfadd5"><span>Lavender</span></label>
+          <label><input type="radio" name="syrup" value="Brown sugar" data-color="#ae7543"><span>Brown sugar</span></label>
+          <label><input type="radio" name="syrup" value="Honey" data-color="#dfb353"><span>Honey</span></label>
+          <label><input type="radio" name="syrup" value="No syrup"><span>None</span></label>
+        </div>
+      </fieldset>
+      <fieldset aria-labelledby="draw-heading">
+        <p class="step" id="draw-heading"><span class="num" aria-hidden="true">4</span> Decorate the cup</p>
+        <p class="draw-help" id="draw-help">Pick a color and draw on the cup, or choose a stamp.</p>
+        <div class="draw-tools">
+          <input id="ink" type="color" value="#3b552b" aria-label="Drawing color">
+          <button type="button" class="stamp" data-tool="pen" aria-label="Freehand pen" aria-pressed="true">✎</button>
+          <button type="button" class="stamp" data-tool="heart" aria-label="Heart stamp" aria-pressed="false">♡</button>
+          <button type="button" class="stamp" data-tool="star" aria-label="Star stamp" aria-pressed="false">★</button>
+          <button type="button" class="stamp" data-tool="flower" aria-label="Flower stamp" aria-pressed="false">✿</button>
+          <button type="button" class="quiet" id="undo" disabled>Undo</button>
+          <button type="button" class="quiet" id="clear" disabled>Clear</button>
+        </div>
+        <a class="jump" href="#cup-preview">Go to the cup to draw</a>
+      </fieldset>
+      <div class="submit"><button class="primary" id="finish" type="submit" disabled>Finish my matcha</button><p id="hint">Finish whisking to complete your order.</p></div>
+    </form>
+  </div>
+</main>
+<dialog id="done" aria-labelledby="done-title">
+  <h2 id="done-title">Matcha served!</h2>
+  <p id="receipt"></p>
+  <canvas id="finished-cup" width="520" height="690" role="img" aria-label="Finished matcha cup with your drawing"></canvas>
+  <div class="dialog-tools"><button class="primary" id="save" type="button">Download my cup</button><form method="dialog"><button class="quiet">Back to my cup</button></form></div>
+</dialog>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const order = get('order');
+const art = get('art');
+const ctx = art.getContext('2d');
+const whisk = get('whisk');
+const dialog = get('done');
+const tools = [...document.querySelectorAll('[data-tool]')];
+const stamps = {heart:'♥',star:'★',flower:'✿'};
+const marks = [];
+let tool = 'pen';
+let stroke = null;
+let whiskPointer = null;
+let dragged = false;
+let progress = 0;
+
+function blend() {
+  const milk = order.querySelector('[name=milk]:checked');
+  const syrup = order.querySelector('[name=syrup]:checked');
+  const milkColor = milk.dataset.color;
+  const syrupColor = syrup.dataset.color || milkColor;
+  get('cup').style.setProperty('--milk', milkColor);
+  get('cup').style.setProperty('--syrup', syrupColor);
+  const description = milk.value + ' · ' + syrup.value;
+  get('drink-text').textContent = description;
+  return {milkColor, syrupColor, description};
+}
+function whiskBy(amount) {
+  const wasReady = progress === 100;
+  progress = Math.min(100, progress + amount);
+  const percent = Math.floor(progress);
+  get('progress').value = percent;
+  get('progress-label').textContent = percent + '% whisked';
+  whisk.style.setProperty('--turn', (27 + progress * 12) + 'deg');
+  get('finish').disabled = percent < 100;
+  get('hint').textContent = percent === 100 ? 'Your matcha is ready to serve.' : 'Finish whisking to complete your order.';
+  if (!wasReady && percent === 100) get('whisk-result').textContent = 'Whisking complete.';
+}
+whisk.addEventListener('pointerdown', event => {
+  if (whiskPointer || event.button !== 0) return;
+  whiskPointer = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  dragged = false;
+  whisk.setPointerCapture(event.pointerId);
+});
+whisk.addEventListener('pointermove', event => {
+  if (whiskPointer?.id !== event.pointerId) return;
+  const distance = Math.hypot(event.clientX - whiskPointer.x,event.clientY - whiskPointer.y);
+  if (distance < 2) return;
+  dragged = true;
+  whiskPointer.x = event.clientX;
+  whiskPointer.y = event.clientY;
+  whiskBy(Math.min(distance, 35) / 3);
+});
+whisk.addEventListener('lostpointercapture', () => { whiskPointer = null; });
+whisk.addEventListener('click', event => {
+  if (!dragged || event.detail === 0) whiskBy(13);
+  dragged = false;
+});
+order.addEventListener('input', blend);
+
+function drawMark(mark) {
+  ctx.fillStyle = ctx.strokeStyle = mark.color;
+  if (mark.type !== 'pen') {
+    ctx.font = '49px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(stamps[mark.type], mark.x, mark.y);
+    return;
+  }
+  ctx.lineWidth = 6;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(mark.points[0].x, mark.points[0].y);
+  for (const point of mark.points.slice(1)) ctx.lineTo(point.x, point.y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(mark.points[0].x, mark.points[0].y, 3, 0, Math.PI * 2);
+  ctx.fill();
+}
+function redraw() {
+  ctx.clearRect(0,0,art.width,art.height);
+  marks.forEach(drawMark);
+  get('undo').disabled = get('clear').disabled = marks.length === 0;
+}
+function artPoint(event) {
+  const bounds = art.getBoundingClientRect();
+  return {x:(event.clientX - bounds.left)*art.width/bounds.width,
+    y:(event.clientY - bounds.top)*art.height/bounds.height};
+}
+function placeStamp(point) {
+  marks.push({type:tool, color:get('ink').value, ...point});
+  redraw();
+}
+art.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || stroke) return;
+  const point = artPoint(event);
+  if (tool !== 'pen') { placeStamp(point); return; }
+  const mark = {type:'pen', color:get('ink').value, points:[point]};
+  marks.push(mark);
+  stroke = {id:event.pointerId, mark};
+  art.setPointerCapture(event.pointerId);
+  redraw();
+});
+art.addEventListener('pointermove', event => {
+  if (stroke?.id !== event.pointerId) return;
+  const point = artPoint(event);
+  const previous = stroke.mark.points.at(-1);
+  stroke.mark.points.push(point);
+  ctx.strokeStyle = stroke.mark.color;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(previous.x,previous.y);
+  ctx.lineTo(point.x,point.y);
+  ctx.stroke();
+});
+art.addEventListener('lostpointercapture', () => { stroke = null; });
+art.addEventListener('keydown', event => {
+  if (tool === 'pen' || !['Enter',' '].includes(event.key)) return;
+  event.preventDefault();
+  const i = marks.filter(mark => mark.type !== 'pen').length % 9;
+  placeStamp({x:122+(i%3)*86,y:111+Math.floor(i/3)*95});
+});
+function pickTool(value) {
+  tool = value;
+  tools.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tool === value)));
+  get('draw-help').textContent = value === 'pen' ? 'Draw on the cup with your mouse or finger.' : 'Tap the cup to stamp, or focus the cup and press Enter.';
+}
+tools.forEach(button => button.onclick = () => pickTool(button.dataset.tool));
+get('undo').onclick = () => { marks.pop(); redraw(); };
+get('clear').onclick = () => { marks.length = 0; redraw(); };
+
+function makeCup() {
+  const {milkColor, syrupColor, description} = blend();
+  get('receipt').textContent = 'Iced matcha · ' + description;
+  const out = get('finished-cup');
+  const pen = out.getContext('2d');
+  pen.clearRect(0,0,out.width,out.height);
+  pen.save();
+  pen.scale(2,2);
+  pen.translate(15,14);
+  pen.save();
+  pen.translate(153,70); pen.rotate(.19);
+  pen.fillStyle = '#7f9b57'; pen.fillRect(-7,-72,14,104);
+  pen.restore();
+  const liquid = pen.createLinearGradient(0,91,0,309);
+  for (const [stop,color] of [[0,'#7e9949'],[.29,'#9eb367'],[.48,'#c4cc8b'],[.76,milkColor],[1,syrupColor]]) liquid.addColorStop(stop,color);
+  pen.save();
+  pen.beginPath();
+  pen.moveTo(11,91); pen.lineTo(219,91); pen.lineTo(197,295);
+  pen.quadraticCurveTo(195,309,177,309); pen.lineTo(53,309);
+  pen.quadraticCurveTo(35,309,33,295); pen.closePath(); pen.clip();
+  pen.fillStyle = liquid; pen.fillRect(11,91,208,218);
+  const reflection = pen.createLinearGradient(11,91,219,151);
+  for (const [stop,color] of [[0,'#ffffff99'],[.23,'#ffffff00'],[.81,'#ffffff55'],[1,'#465c2b42']]) reflection.addColorStop(stop,color);
+  pen.fillStyle = reflection; pen.fillRect(11,91,208,218);
+  pen.fillStyle = '#edf1c988';
+  for (const [x,y] of [[66,117],[146,113],[105,138],[177,141]]) {
+    pen.beginPath(); pen.ellipse(x,y,15,8,-.1,0,Math.PI*2); pen.fill();
+  }
+  pen.save(); pen.translate(115,204); pen.rotate(-.12);
+  pen.beginPath(); pen.ellipse(0,0,52,37,0,0,Math.PI*2);
+  pen.fillStyle = '#f8f8d83d'; pen.fill(); pen.strokeStyle = '#354b29'; pen.stroke();
+  pen.fillStyle = '#273c20'; pen.font = 'italic 25px Georgia'; pen.textAlign = 'center';
+  pen.fillText('matcha',0,-2); pen.fillText('club',0,19); pen.restore();
+  pen.drawImage(art,11,91,208,218);
+  pen.restore();
+  const lid = pen.createLinearGradient(0,76,0,103);
+  lid.addColorStop(0,'#dfe8bd'); lid.addColorStop(.53,'#f1f4d8'); lid.addColorStop(1,'#a5b184');
+  pen.beginPath(); pen.ellipse(115,89,115,13,0,0,Math.PI*2);
+  pen.fillStyle = lid; pen.fill(); pen.strokeStyle = '#8e9c77'; pen.stroke();
+  pen.restore();
+}
+order.addEventListener('submit', event => {
+  event.preventDefault();
+  if (progress !== 100) return;
+  makeCup();
+  dialog.showModal();
+});
+get('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = get('finished-cup').toDataURL('image/png');
+  link.download = 'my-matcha.png';
+  document.body.append(link); link.click(); link.remove();
+};
+get('reset').onclick = () => {
+  order.reset();
+  marks.length = 0; stroke = null;
+  progress = 0; get('whisk-result').textContent = '';
+  whiskBy(0); pickTool('pen'); blend(); redraw();
+};
+blend();
+</script>
+</body>
+</html>
